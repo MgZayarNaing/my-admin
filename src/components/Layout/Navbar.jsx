@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // navigate သုံးဖို့ ထည့်သွင်းခြင်း
 import { 
   AppBar, 
   Toolbar, 
@@ -19,6 +20,8 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 
 const Navbar = ({ toggleDrawer }) => {
+  const navigate = useNavigate(); // hook ကို သတ်မှတ်ခြင်း
+  
   // Profile Menu အဖွင့်အပိတ်အတွက် State
   const [anchorEl, setAnchorEl] = useState(null);
   const openMenu = Boolean(anchorEl);
@@ -29,6 +32,17 @@ const Navbar = ({ toggleDrawer }) => {
 
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  // 🚪 Logout စနစ် လုပ်ဆောင်ချက်
+  const handleLogout = () => {
+    handleClose(); // menu ကို အရင်ပိတ်မယ်
+    
+    // ၁။ localStorage ထဲက token ကို ဖျက်ချမယ်
+    localStorage.removeItem("token");
+    
+    // ၂။ Login Page ဆီ ချက်ချင်း ပြန်မောင်းထုတ်မယ် (replace: true ခံပြီး)
+    navigate('/auth/login', { replace: true });
   };
 
   return (
@@ -135,7 +149,7 @@ const Navbar = ({ toggleDrawer }) => {
             
             <Divider sx={{ mb: 1 }} />
             
-            {/* Corrected Outlined Menu Items */}
+            {/* Menu Items */}
             <MenuItem onClick={handleClose} sx={{ px: 2, py: 1 }}>
               <ListItemIcon>
                 <PersonOutlinedIcon fontSize="small" />
@@ -150,15 +164,13 @@ const Navbar = ({ toggleDrawer }) => {
               <ListItemText primary="Account Setting" />
             </MenuItem>
             
+            {/* 🚪 Logout Function ချိတ်ဆက်ပြီးသော နေရာ */}
             <MenuItem 
-              onClick={() => {
-                handleClose();
-                console.log("Logging out...");
-              }} 
-              sx={{ px: 2, py: 1 }}
+              onClick={handleLogout} 
+              sx={{ px: 2, py: 1, color: 'error.main' }} // စာသားလေးပါ နီသွားအောင် အရောင်ထည့်ပေးထားပါတယ်
             >
               <ListItemIcon>
-                <LogoutIcon fontSize="small" />
+                <LogoutIcon fontSize="small" color="error" />
               </ListItemIcon>
               <ListItemText primary="Logout" />
             </MenuItem>

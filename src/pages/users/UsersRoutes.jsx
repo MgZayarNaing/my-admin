@@ -1,17 +1,24 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
-import UsersLists from './view/UsersLists';      // မှန်ကန်သော path
-import UsersDetail from './view/UsersDetail';    // မှန်ကန်သော path
-import UsersCreate from './entry/UsersCreate';    // မှန်ကန်သော path
-import UserUpdate from './entry/UserUpdate';      // မှန်ကန်သော path
+import UsersLists from './view/UsersLists';
+import UsersCreate from './entry/UsersCreate';
+import UserUpdate from './entry/UserUpdate';
+import UsersDetail from './view/UsersDetail';
 
 const UsersRoutes = () => {
   return (
     <Routes>
-      <Route index element={<UsersLists />} />
-      <Route path="create" element={<UsersCreate />} />
-      <Route path=":id" element={<UsersDetail />} />
-      <Route path="edit/:id" element={<UserUpdate />} />
+      {/* URL: /users ဖြစ်ရင် ပြမယ့် Component */}
+      <Route index element={<UsersLists />} /> 
+      
+      {/* URL: /users/create ဖြစ်ရင် ပြမယ့် Component */}
+      <Route path="create" element={<UsersCreate />} /> 
+      
+      {/* URL: /users/edit/:id ဖြစ်ရင် ပြမယ့် Component */}
+      <Route path="edit/:id" element={<UserUpdate />} /> 
+      
+      {/* URL: /users/:id ဖြစ်ရင် ပြမယ့် Component */}
+      <Route path=":id" element={<UsersDetail />} /> 
     </Routes>
   );
 };
