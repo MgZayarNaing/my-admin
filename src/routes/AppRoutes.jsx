@@ -1,34 +1,41 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
-import Layout from '../components/Layout/Layout';
+import { Routes, Route, Navigate } from 'react-router-dom'; // 🛠️ Navigate ပါလာပါတယ်
+import ProtectedRoute from './ProtectedRoute';
+import Login from '../pages/auth/login/Login';
+import Layout from '../components/Layout/Layout'; 
 import Dashboard from '../pages/dashboard/Dashboard';
 import UsersRoutes from '../pages/users/UsersRoutes';
-import Products from '../pages/products/Products';
-import AuthRoutes from '../pages/auth/AuthRoutes';
-import ProtectedRoute from './ProtectedRoute';
+import CastsRoutes from '../pages/casts/CastsRoutes';
 
 const AppRoutes = () => {
-  const isAuthenticated = localStorage.getItem("token");
-
   return (
     <Routes>
-      {/* Login ဝင်ထားပြီးသားလူဆိုရင် /auth/login သွားရင် Dashboard (/) ဆီ ပြန်ပို့မယ် */}
-      <Route 
-        path="auth/*" 
-        element={isAuthenticated ? <Navigate to="/" replace /> : <AuthRoutes />} 
-      />
+      {/* 🔓 Public Route */}
+      <Route path="/login" element={<Login />} />
+      
+      {/* 🛠️ /auth/login လို့ ဝင်လာသမျှကို /login ဆီ လမ်းကြောင်းလွှဲ (Redirect) ပေးခြင်း */}
+      <Route path="/auth/login" element={<Navigate to="/login" replace />} />
 
-      {/* Protected Routes */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="users/*" element={<UsersRoutes />} />
-          <Route path="products" element={<Products />} />
+      {/* 🔐 Protected Routes */}
+      <Route element={<Layout />}>
+        
+        {/* Dashboard Page */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Dashboard />} />
         </Route>
-      </Route>
 
-      {/* ကျန်တဲ့ URL အမှားတွေအားလုံးကို စစ်ဆေးမယ် */}
-      <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/auth/login"} replace />} />
+        {/* Users Page */}
+        <Route element={<ProtectedRoute requiredPermission="accounts.view_user" />}>
+          <Route path="/users/*" element={<UsersRoutes />} /> 
+        </Route>
+
+
+        {/* Casts Page */}
+        <Route element={<ProtectedRoute requiredPermission="api.view_cast" />}>
+          <Route path="/casts/*" element={<CastsRoutes />} /> 
+        </Route>
+
+      </Route>
     </Routes>
   );
 };

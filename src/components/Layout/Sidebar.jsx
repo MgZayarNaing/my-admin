@@ -2,8 +2,9 @@ import React from 'react';
 import { Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Box } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import MovieIcon from '@mui/icons-material/Movie'; // ရုပ်ရှင်အတွက် icon အသစ်
 import { useNavigate, useLocation } from 'react-router-dom';
+import TheaterComedyIcon from '@mui/icons-material/TheaterComedy';
 
 const drawerWidth = 240;
 
@@ -11,11 +12,36 @@ const Sidebar = ({ open }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // 🛠️ LocalStorage ထဲက ဝင်ထားတဲ့ အသုံးပြုသူရဲ့ Permissions ကို ဆွဲထုတ်ယူခြင်း
+  const userPermissions = JSON.parse(localStorage.getItem("permissions") || "[]");
+
+  // Menu List (ဒီမှာ permission key တွေ တစ်ခါတည်း သတ်မှတ်ထားပါတယ်)
   const menuItems = [
-    { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
-    { text: 'Users', icon: <PeopleIcon />, path: '/users' },
-    { text: 'Products', icon: <ShoppingCartIcon />, path: '/products' },
+    { 
+      text: 'Dashboard', 
+      icon: <DashboardIcon />, 
+      path: '/',
+      permission: null // ဘယ်သူမဆို ဝင်ကြည့်ခွင့်ရှိတယ်
+    },
+    { 
+      text: 'Users', 
+      icon: <PeopleIcon />, 
+      path: '/users',
+      permission: 'accounts.view_user' // ဒီ permission ရှိမှ ပေါ်မယ်
+    },
+  { 
+      text: 'Casts', 
+      icon: <TheaterComedyIcon />, // 💡 ဒါမှမဟုတ် PeopleIcon ပြန်သုံးလည်း ရပါတယ်
+      path: '/casts', 
+      permission: 'api.view_cast' // 🔐 API Response ထဲက တကယ့် permission ဖြစ်ပါတယ်
+    },
   ];
+
+  // 🛠️ ယူဇာမှာ ရှိတဲ့ permission အလိုက် Menu Items များကို စစ်ထုတ်ခြင်း
+  const allowedMenuItems = menuItems.filter(item => {
+    if (!item.permission) return true; // permission စစ်စရာမလိုရင် ပေးပြမယ်
+    return userPermissions.includes(item.permission); // ရှိရင် ပြမယ်၊ မရှိရင် ဖျောက်မယ်
+  });
 
   return (
     <Drawer
@@ -43,8 +69,8 @@ const Sidebar = ({ open }) => {
     >
       <Toolbar />
       <Box sx={{ overflowY: 'auto', overflowX: 'hidden' }}> 
-        <List sx={{ p: 0 }}> {/* 🛠️ ပိုသန့်သွားအောင် padding ဖြုတ်လိုက်ပါတယ် */}
-          {menuItems.map((item) => {
+        <List sx={{ p: 0 }}>
+          {allowedMenuItems.map((item) => {
             const isActive = item.path === '/' 
               ? location.pathname === '/' 
               : location.pathname.startsWith(item.path);
@@ -54,31 +80,28 @@ const Sidebar = ({ open }) => {
                 key={item.text}
                 onClick={() => navigate(item.path)}
                 sx={{
-                  minHeight: 52, // ခလုတ်ကို အနည်းငယ် ပိုမြင့်ပေးထားပါတယ်
+                  minHeight: 52,
                   justifyContent: open ? 'initial' : 'center',
                   px: 2.5,
-                  borderRadius: 0, // မျဉ်းဖြောင့်ဒီဇိုင်းဖြစ်လို့ ထောင့်ဝိုင်း ဖြုတ်လိုက်ပါတယ်
-                  position: 'relative', // indicator line ရေးဖို့ အောက်ခံပြင်ဆင်ခြင်း
-                  
-                  // 🛠️ နှိပ်ထားတဲ့ Active ခလုတ်ရဲ့ Background ဒီဇိုင်းအသစ် (အရမ်းဖျော့တဲ့ အရောင်ပြောင်းထားပါတယ်)
+                  borderRadius: 0,
+                  position: 'relative',
                   bgcolor: isActive ? 'action.selected' : 'transparent', 
                   color: isActive ? 'primary.main' : 'text.secondary',
                   
                   '&:hover': {
                     bgcolor: 'action.hover',
                     color: 'text.primary',
-                    '& .MuiListItemIcon-root': { color: 'primary.main' } // Hover တင်ရင် Icon လင်းလာမယ်
+                    '& .MuiListItemIcon-root': { color: 'primary.main' }
                   },
 
-                  // 🛠️ ဒါက အဓိက အချက်ပါ - Active ဖြစ်ရင် ဘယ်ဘက်မှာ မျဉ်းကြောင်းလေး ထည့်တဲ့ ဒီဇိုင်း
                   '&::before': {
                     content: '""',
                     position: 'absolute',
                     left: 0,
                     top: 0,
                     bottom: 0,
-                    width: isActive ? '4px' : '0px', // Active ဖြစ်မှ 4px မျဉ်းကြောင်း ပေါ်မယ်
-                    bgcolor: 'primary.main', // Theme ရဲ့ အပြာရောင် မျဉ်းကြောင်း
+                    width: isActive ? '4px' : '0px',
+                    bgcolor: 'primary.main',
                     transition: '0.2s ease',
                   }
                 }}
@@ -88,7 +111,6 @@ const Sidebar = ({ open }) => {
                     minWidth: 0,
                     mr: open ? 3 : 'auto',
                     justifyContent: 'center',
-                    // Active ဖြစ်ရင် Icon ကိုပဲ အရောင်လင်းစေမယ်
                     color: isActive ? 'primary.main' : 'text.secondary', 
                     transition: 'color 0.2s ease',
                   }}
@@ -103,8 +125,8 @@ const Sidebar = ({ open }) => {
                     display: open ? 'block' : 'none', 
                     width: open ? 'auto' : 0, 
                     '& .MuiTypography-root': {
-                      fontWeight: isActive ? 600 : 500, // Active ဖြစ်ရင် စာလုံး အနည်းငယ် ထူမယ်
-                      fontSize: '0.9rem', // စာလုံး အရွယ်အစားကို သန့်ပြန့်အောင် ညှိထားပါတယ်
+                      fontWeight: isActive ? 600 : 500,
+                      fontSize: '0.9rem',
                     }
                   }} 
                 />
